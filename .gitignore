@@ -1,0 +1,65 @@
+# Fichier .gitignore pour le projet de tests
+# Variables d'environnement
+.env
+
+# Rapports de test
+htmlcov/
+.coverage
+.pytest_cache/
+test_results.html
+
+# Logs
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+testing_report_Page_1.png
+testing_report_Page_2.png
+testing_report_Page_3.png
+testing_report_Page_4.png
+testing_report_Page_5.png
+testing_report_Page_6.png
+testing_report_Page_7.png
+analyze_apps.py
+pyproject.toml
+README.md
+requirements.txt
+run_tests.py
+tests/__init__.py
+tests/app_utils.py
+tests/apps.json
