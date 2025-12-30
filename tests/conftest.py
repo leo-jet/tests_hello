@@ -89,8 +89,8 @@ def apps_data():
 def api_config():
     """Configuration de l'API"""
     return {
-        'base_url': os.getenv('API_BASE_URL', 'https://api-emea-dev.rexel.com/ai/rexel-gpt/api/v0'),
-        'subscription_key': os.getenv('OCP_APIM_SUBSCRIPTION_KEY', 'f21371efcc224980854b4d41d4b98700a'),
+        'base_url': os.getenv('API_BASE_URL'),
+        'subscription_key': os.getenv('OCP_APIM_SUBSCRIPTION_KEY'),
     }
 
 @pytest.fixture(scope="session")
