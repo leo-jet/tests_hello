@@ -73,6 +73,28 @@ class APIClient:
         
         response = self.session.get(url, headers=headers, params=params)
         return response
+    
+    def extract_from_knowledge_base(self, auth_token: str, unique_name: str, 
+                                  chat_id: str, user_question: str, kb_id: str, 
+                                  stream: str = "true") -> requests.Response:
+        """Endpoint pour extraire des informations de la base de connaissances"""
+        url = f"{self.base_url}/extract_from_knowledge_base"
+        
+        headers = {
+            'Authorization': f'Bearer {auth_token}',
+            'Unique-Name': unique_name
+        }
+        
+        # Données du formulaire
+        data = {
+            'stream': stream,
+            'chat_id': chat_id,
+            'user_question': user_question,
+            'kb_id': kb_id
+        }
+        
+        response = self.session.post(url, headers=headers, data=data)
+        return response
 
 @pytest.fixture(scope="session")
 def apps_data():
@@ -127,3 +149,82 @@ def frontend_app(apps_data):
 def all_app_ids(apps_data):
     """Retourne tous les app_id disponibles"""
     return [app['app_id'] for app in apps_data if 'app_id' in app]
+
+@pytest.fixture
+def apps_with_kb_role(apps_data):
+    """Retourne les apps qui ont un rôle contenant 'kb'"""
+    kb_apps = []
+    for app in apps_data:
+        if 'roles' in app and app['roles']:
+            # Vérifier si un des rôles contient 'kb' (case insensitive)
+            if any('kb' in role.lower() for role in app['roles']):
+                kb_apps.append(app)
+    return kb_apps
+
+@pytest.fixture
+def apps_without_kb_role(apps_data):
+    """Retourne les apps qui n'ont pas de rôle contenant 'kb'"""
+    non_kb_apps = []
+    for app in apps_data:
+        has_kb_role = False
+        if 'roles' in app and app['roles']:
+            # Vérifier si un des rôles contient 'kb' (case insensitive)
+            has_kb_role = any('kb' in role.lower() for role in app['roles'])
+        
+        if not has_kb_role:
+            non_kb_apps.append(app)
+    return non_kb_apps
+
+@pytest.fixture
+def kb_app_ids(apps_with_kb_role):
+    """Retourne les app_id des apps avec rôle KB"""
+    return [app['app_id'] for app in apps_with_kb_role if 'app_id' in app]
+
+@pytest.fixture
+def non_kb_app_ids(apps_without_kb_role):
+    """Retourne les app_id des apps sans rôle KB"""
+    return [app['app_id'] for app in apps_without_kb_role if 'app_id' in app]
+
+
+def pytest_generate_tests(metafunc):
+    """Génère automatiquement les paramètres des tests en fonction des fixtures disponibles"""
+    
+    if "app_id" in metafunc.fixturenames:
+        # Charger les données des apps pour déterminer les paramètres
+        import json
+        from pathlib import Path
+        
+        apps_file = Path(__file__).parent / "apps.json"
+        with open(apps_file, 'r', encoding='utf-8') as f:
+            apps_data = json.load(f)
+        
+        # Déterminer quels app_ids utiliser selon le nom du test
+        if "kb_role_apps" in metafunc.function.__name__:
+            # Test pour apps avec rôle KB
+            kb_apps = []
+            for app in apps_data:
+                if 'roles' in app and app['roles']:
+                    if any('kb' in role.lower() for role in app['roles']):
+                        kb_apps.append(app)
+            app_ids = [app['app_id'] for app in kb_apps if 'app_id' in app]
+            
+        elif "non_kb_role_apps" in metafunc.function.__name__:
+            # Test pour apps sans rôle KB  
+            non_kb_apps = []
+            for app in apps_data:
+                has_kb_role = False
+                if 'roles' in app and app['roles']:
+                    has_kb_role = any('kb' in role.lower() for role in app['roles'])
+                if not has_kb_role:
+                    non_kb_apps.append(app)
+            app_ids = [app['app_id'] for app in non_kb_apps if 'app_id' in app]
+            
+        else:
+            # Par défaut, utiliser tous les app_ids
+            app_ids = [app['app_id'] for app in apps_data if 'app_id' in app]
+        
+        if app_ids:
+            metafunc.parametrize("app_id", app_ids)
+        else:
+            # Si aucun app_id, skip le test
+            metafunc.parametrize("app_id", [], ids=[])
