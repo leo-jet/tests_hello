@@ -95,6 +95,23 @@ class APIClient:
         
         response = self.session.post(url, headers=headers, data=data)
         return response
+    
+    def get_recent_chats(self, app_id: str, auth_token: Optional[str] = None) -> requests.Response:
+        """Endpoint pour récupérer les chats récents"""
+        url = f"{self.base_url}/get_recent_chats"
+        
+        headers = self._get_headers(auth_token, additional_headers={
+            'App-Id': app_id,
+            'Accept': 'application/json, text/plain, */*',
+            'sec-ch-ua-platform': '"Windows"',
+            'sec-ch-ua': '"Google Chrome";v="143", "Chromium";v="143", "Not A(Brand";v="24"',
+            'sec-ch-ua-mobile': '?0',
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+            'Referer': 'http://localhost:4200/'
+        })
+        
+        response = self.session.get(url, headers=headers)
+        return response
 
 @pytest.fixture(scope="session")
 def apps_data():
@@ -184,3 +201,23 @@ def kb_app_ids(apps_with_kb_role):
 def non_kb_app_ids(apps_without_kb_role):
     """Retourne les app_id des apps sans rôle KB"""
     return [app['app_id'] for app in apps_without_kb_role if 'app_id' in app]
+
+@pytest.fixture
+def apps_with_fetch_history(apps_data):
+    """Retourne les apps qui ont fetch_history = 1"""
+    return [app for app in apps_data if app.get('fetch_history') == 1]
+
+@pytest.fixture
+def apps_without_fetch_history(apps_data):
+    """Retourne les apps qui ont fetch_history = 0 ou qui n'ont pas ce champ"""
+    return [app for app in apps_data if app.get('fetch_history', 0) == 0]
+
+@pytest.fixture
+def fetch_history_app_ids(apps_with_fetch_history):
+    """Retourne les app_id des apps avec fetch_history = 1"""
+    return [app['app_id'] for app in apps_with_fetch_history if 'app_id' in app]
+
+@pytest.fixture
+def non_fetch_history_app_ids(apps_without_fetch_history):
+    """Retourne les app_id des apps avec fetch_history = 0"""
+    return [app['app_id'] for app in apps_without_fetch_history if 'app_id' in app]
