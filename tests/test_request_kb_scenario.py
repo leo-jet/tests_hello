@@ -13,6 +13,7 @@ from tests.conftest import APIClient
 class TestRequestKbEndpoint:
     """Test pour le scénario request_kb avec les apps ayant ou pas le rôle KB"""
     
+    @pytest.mark.parametrize("app_id", pytest.lazy_fixture("kb_app_ids"))
     def test_request_kb_with_kb_role_apps_expected_success(
         self, api_client: APIClient, auth_token: str, app_id: str
     ):
@@ -47,14 +48,15 @@ class TestRequestKbEndpoint:
         
         print(f"Chat ID: {chat_id}")
         print(f"Status Code: {response.status_code}")
-        print(f"Response Text: {response.text[:200]}...")  # Première partie de la réponse
+        print(f"Response Text: {response.text[:200]}...")
         
-        # Vérifier que la requête n'échoue pas avec une erreur d'autorisation
-        # (le code exact dépend de l'implémentation de l'API)
+        # Vérifier que la requête réussit pour les apps avec rôle KB
         assert response.status_code in [200, 201, 202], f"App {app_id}: Expected success status, got {response.status_code}"
         
         print(f"✅ KB request successful for app {app_id}")
+
     
+    @pytest.mark.parametrize("app_id", pytest.lazy_fixture("non_kb_app_ids"))
     def test_request_kb_with_non_kb_role_apps_expected_forbidden(
         self, api_client: APIClient, auth_token: str, app_id: str
     ):
